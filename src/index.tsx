@@ -1,5 +1,6 @@
 import { definePlugin, quickAccessMenuClasses } from '@decky/ui';
-import { call, routerHook } from '@decky/api';
+import { call, routerHook, toaster } from '@decky/api';
+import { checkForUpdate } from './utils/updater';
 
 import QuickAccessSettings from './components/qam-contents/QuickAccessSettings';
 import MenuIcon from './components/Icons/MenuIcon';
@@ -18,7 +19,7 @@ export default definePlugin(() => {
     return await call('get_setting', key, fallback);
   };
 
-  routerHook.addRoute('/steamgriddb/:appid/:assetType?', () => (
+  routerHook.addRoute('/shattered-grid/:appid/:assetType?', () => (
     <SettingsProvider>
       <SGDBProvider>
         <SGDBPage />
@@ -58,6 +59,15 @@ export default definePlugin(() => {
     }
   });
 
+  // Shattered Grid's own updates (its GitHub releases): a note when a newer one is out; install it from the panel.
+  setTimeout(() => {
+    void checkForUpdate().then((state) => {
+      if (state.status === 'available') {
+        toaster.toast({ title: 'Shattered Grid', body: `Version ${state.release.version} is out. Install it from Shattered Grid's panel.` });
+      }
+    });
+  }, 15000);
+
   getSetting('capsule_glow_amount', 100).then((amount) => {
     try {
       addCapsuleGlowPatch(parseInt(amount, 10));
@@ -67,11 +77,11 @@ export default definePlugin(() => {
   });
 
   return {
-    title: <div className={quickAccessMenuClasses.Title}>SteamGridDB</div>,
+    title: <div className={quickAccessMenuClasses.Title}>Shattered Grid</div>,
     content: <SettingsProvider><QuickAccessSettings /></SettingsProvider>,
     icon: <MenuIcon />,
     onDismount() {
-      routerHook.removeRoute('/steamgriddb/:appid/:assetType?');
+      routerHook.removeRoute('/shattered-grid/:appid/:assetType?');
       menuPatches?.unpatch();
 
       removeSquareLibraryPatch(true);

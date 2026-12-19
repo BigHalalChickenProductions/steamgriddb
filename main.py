@@ -46,7 +46,21 @@ def get_userdata_config(steam32):
 
 class Plugin:
     async def _main(self):
+        # Shattered Grid starts with the SteamGridDB plugin's settings (copied once, the original left as it is).
+        try:
+            mine = Path(decky.DECKY_PLUGIN_SETTINGS_DIR) / "steamgriddb.json"
+            if not mine.exists():
+                for old in sorted((Path(decky.DECKY_HOME) / "settings").glob("*/steamgriddb.json")):
+                    if old.parent.resolve() != mine.parent.resolve():
+                        mine.parent.mkdir(parents=True, exist_ok=True)
+                        copyfile(old, mine)
+                        break
+        except Exception as e:
+            decky.logger.warning("settings carry-over skipped: %s" % e)
         self.settings = SettingsManager(name="steamgriddb", settings_directory=decky.DECKY_PLUGIN_SETTINGS_DIR)
+
+    async def get_version(self):
+        return decky.DECKY_PLUGIN_VERSION
 
     async def _unload(self):
         pass

@@ -1,7 +1,7 @@
-name: Fork release
+name: Shattered Grid release
 
 # Builds the plugin on every push to main and publishes it as release v<package.json version>, with
-# decky-steamgriddb.zip ready for Decky's "Install plugin from ZIP/URL".
+# shattered-grid.zip ready for Decky's "Install plugin from ZIP/URL".
 on:
   push:
     branches: [main]
@@ -36,12 +36,12 @@ jobs:
           set -e
           VERSION=$(node -p "require('./package.json').version")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          mkdir -p bundle/decky-steamgriddb
-          cp -r dist plugin.json package.json main.py README.md LICENSE bundle/decky-steamgriddb/
-          [ -d assets ] && cp -r assets bundle/decky-steamgriddb/ || true
-          [ -d defaults ] && cp -r defaults/. bundle/decky-steamgriddb/ || true
-          (cd bundle && zip -qr ../decky-steamgriddb.zip decky-steamgriddb)
-          unzip -l decky-steamgriddb.zip | tail -5
+          mkdir -p bundle/shattered-grid
+          cp -r dist plugin.json package.json main.py README.md LICENSE bundle/shattered-grid/
+          [ -d assets ] && cp -r assets bundle/shattered-grid/ || true
+          [ -d defaults ] && cp -r defaults/. bundle/shattered-grid/ || true
+          (cd bundle && zip -qr ../shattered-grid.zip shattered-grid)
+          unzip -l shattered-grid.zip | tail -5
 
       - name: Publish release
         env:
@@ -49,7 +49,7 @@ jobs:
         run: |
           TAG="v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" decky-steamgriddb.zip --clobber
+            gh release upload "$TAG" shattered-grid.zip --clobber
           else
-            gh release create "$TAG" decky-steamgriddb.zip --title "SteamGridDB (fork) $TAG" --notes "Built from ${GITHUB_SHA::7}. Install in Decky: Settings > Developer > Install Plugin from URL, with this release's decky-steamgriddb.zip link."
+            gh release create "$TAG" shattered-grid.zip --title "Shattered Grid $TAG" --notes "Built from ${GITHUB_SHA::7}. Updates itself from these releases (Shattered Grid panel > Updates)."
           fi

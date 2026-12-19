@@ -1,11 +1,16 @@
 {
   "api_version": 1,
-  "name": "SteamGridDB",
-  "author": "SteamGridDB",
-  "flags": ["debug"],
+  "name": "Shattered Grid",
+  "author": "BigHalalChickenProductions",
+  "flags": [
+    "debug"
+  ],
   "publish": {
-    "tags": ["artwork", "sgdb"],
-    "description": "Customize your library with user-submitted images or local files, and other style tweaks like square capsules, uniform sizing, and more!",
+    "tags": [
+      "artwork",
+      "sgdb"
+    ],
+    "description": "Hannah's take on the SteamGridDB plugin: SteamGridDB artwork, plus a square capsule kept per game beside the vertical one. Updates from its own GitHub releases.",
     "image": "https://raw.githubusercontent.com/SteamGridDB/decky-steamgriddb/main/thumb.png"
   }
 }

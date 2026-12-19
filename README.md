@@ -1,3 +1,18 @@
+# Shattered Grid
+
+Hannah's plugin built from the [SteamGridDB Decky plugin](https://github.com/SteamGridDB/decky-steamgriddb) (GPL-3.0), kept and updated separately from it, like Shattered Home is from Game Glance:
+
+- A **square capsule per game** beside Steam's vertical one (the Square tab; Manage shows both). Shown when square capsules are on, and used by Shattered Home's square art.
+- Keeps loading when a Steam update breaks one of its patches.
+- **Updates itself from this repository's releases** (Shattered Grid panel → Updates), not from SteamGridDB or the Decky store.
+
+Install: Decky → Settings → Developer → Install Plugin from URL:
+`https://github.com/BigHalalChickenProductions/steamgriddb/releases/latest/download/shattered-grid.zip`
+
+Everything below is the original plugin's README.
+
+---
+
 <div align="center">
 <img src="thumb.png">
 

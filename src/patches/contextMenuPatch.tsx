@@ -21,9 +21,9 @@ const spliceArtworkItem = (children: any[], appid: number) => {
   if (propertiesMenuItemIdx === -1) return;
   children.splice(propertiesMenuItemIdx, 0, (
     <MenuItem
-      key="sgdb-change-artwork"
+      key="shgrid-change-artwork"
       onSelected={() => {
-        Navigation.Navigate(`/steamgriddb/${appid}`);
+        Navigation.Navigate(`/shattered-grid/${appid}`);
       }}
     >
       {t('ACTION_CHANGE_ARTWORK', 'Change Artwork...')}
@@ -41,7 +41,7 @@ const isOpeningAppContextMenu = (items: any[]) => {
 };
 
 const handleItemDupes = (items: any[]) => {
-  const sgdbIdx = items.findIndex((x: any) => x?.key === 'sgdb-change-artwork');
+  const sgdbIdx = items.findIndex((x: any) => x?.key === 'shgrid-change-artwork');
   if (sgdbIdx != -1) items.splice(sgdbIdx, 1);
 };
 

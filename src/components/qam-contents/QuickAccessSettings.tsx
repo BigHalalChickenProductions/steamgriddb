@@ -37,6 +37,7 @@ import { addCapsuleGlowPatch } from '../../patches/capsuleGlowPatch';
 import { DIMENSIONS } from '../../constants';
 
 import GuideVideoField from './GuideVideoField';
+import UpdatesSection from './UpdatesSection';
 import PanelSocialButton from './PanelSocialButton';
 
 const tabSettingsDesc = t('MSG_ASSET_TAB_SETTINGS_DESC', 'Reorder or hide unused tabs, and set the default tab that opens when using "{ACTION_CHANGE_ARTWORK}"').replace('{ACTION_CHANGE_ARTWORK}', t('ACTION_CHANGE_ARTWORK', 'Change Artwork...'));
@@ -140,7 +141,7 @@ const QuickAccessSettings: FC = () => {
               Zoo
               </DialogButton>
               <DialogButton onClick={() => {
-                Navigation.Navigate(`/steamgriddb/${debugAppid}/manage`);
+                Navigation.Navigate(`/shattered-grid/${debugAppid}/manage`);
                 Navigation.CloseSideMenus();
               }}
               >
@@ -207,6 +208,7 @@ const QuickAccessSettings: FC = () => {
           </PanelSectionRow>
         </PanelSection>
       )}
+      <UpdatesSection />
       <PanelSection title={t('Settings', 'Settings', true)}>
         <PanelSectionRow>
           <ToggleField
