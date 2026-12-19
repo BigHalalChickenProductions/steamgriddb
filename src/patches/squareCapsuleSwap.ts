@@ -5,17 +5,19 @@ import getCurrentSteamUserId from '../utils/getCurrentSteamUserId';
 import log from '../utils/log';
 
 /*
-  Fork: two capsules per game. Steam's own capsule slot keeps the vertical capsule; a square one (the "Square"
-  tab) is saved by the plugin beside it, in Steam's grid folder as <appid>_square.png. While square capsules are
-  on, every capsule picture on screen (Library and Home) whose game has a square one is shown with it instead;
-  turned off, Steam's vertical capsule is back without anything being re-applied.
+  Two capsules per game. Steam's own capsule slot keeps the vertical capsule; a square one (the "Square" tab) is
+  saved by the plugin beside it, in Steam's grid folder as <appid>_square.png. While square capsules are on, every
+  capsule picture on screen (Library and Home) whose game has a square one is covered by it: a picture of our own laid
+  over Steam's, which is never changed. (Changing Steam's picture itself made it flip back and forth, Steam putting
+  its own back on every redraw.) Turned off, the covers are taken away.
 */
 
-const MARK = 'data-sgdb-square';
-const ORIGINAL = 'data-sgdb-original';
+const COVER = 'shgrid-square-cover';
+const ATTR = 'data-shgrid-square';
 
 let squares = new Set<number>();
 const urls = new Map<number, Promise<string | null>>();
+const ready = new Map<number, string>();
 let observer: MutationObserver | null = null;
 let doc: Document | null = null;
 let queued = false;
@@ -34,7 +36,9 @@ const blobUrl = (appid: number): Promise<string | null> => {
         const b64 = await call<[appid: number, owner_id: string], string | null>('read_square_capsule', appid, getCurrentSteamUserId());
         if (!b64) return null;
         const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-        return URL.createObjectURL(new Blob([bytes]));
+        const u = URL.createObjectURL(new Blob([bytes]));
+        ready.set(appid, u);
+        return u;
       } catch (error) {
         log('square capsule read failed', appid, error);
         return null;
@@ -45,29 +49,45 @@ const blobUrl = (appid: number): Promise<string | null> => {
   return url;
 };
 
-const capsuleImages = (root: ParentNode): HTMLImageElement[] => {
-  const portrait = libraryAssetImageClasses?.PortraitImage;
-  if (!portrait) return [];
-  return [...root.querySelectorAll<HTMLImageElement>(`.${portrait} img`)];
+const ensureStyle = () => {
+  if (!doc || doc.getElementById('shgrid-square-style')) return;
+  const style = doc.createElement('style');
+  style.id = 'shgrid-square-style';
+  style.textContent = `.${COVER}{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1;border-radius:inherit}`;
+  doc.head.appendChild(style);
 };
 
-const swap = async (img: HTMLImageElement) => {
-  const current = img.getAttribute('src') ?? '';
-  if (current.startsWith('blob:')) return;
-  const appid = appidFromSrc(current);
-  if (!appid || !squares.has(appid)) return;
-  const url = await blobUrl(appid);
-  if (!url || img.getAttribute('src') !== current) return;
-  img.setAttribute(ORIGINAL, current);
-  img.setAttribute(MARK, String(appid));
-  img.removeAttribute('srcset');
-  img.src = url;
+/** One capsule box: covered with the game's square when it has one; a stale or wrong cover removed. */
+const coverBox = (box: HTMLElement) => {
+  const img = box.querySelector<HTMLImageElement>(`img:not(.${COVER})`);
+  const appid = img ? appidFromSrc(img.getAttribute('src') ?? '') : 0;
+  let cover = box.querySelector<HTMLImageElement>(`:scope > img.${COVER}`);
+  if (!appid || !squares.has(appid)) {
+    cover?.remove();
+    return;
+  }
+  const url = ready.get(appid);
+  if (!url) {
+    void blobUrl(appid).then((u) => u && queueScan());
+    return;
+  }
+  if (cover && cover.getAttribute(ATTR) === String(appid) && cover.src === url) return;
+  if (!cover) {
+    cover = doc!.createElement('img');
+    cover.className = COVER;
+    cover.alt = '';
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    box.appendChild(cover);
+  }
+  cover.setAttribute(ATTR, String(appid));
+  cover.src = url;
 };
 
 const scan = () => {
   queued = false;
-  if (!doc) return;
-  for (const img of capsuleImages(doc)) void swap(img);
+  const portrait = libraryAssetImageClasses?.PortraitImage;
+  if (!doc || !portrait) return;
+  for (const box of doc.querySelectorAll<HTMLElement>(`.${portrait}`)) coverBox(box);
 };
 
 const queueScan = () => {
@@ -76,14 +96,8 @@ const queueScan = () => {
   (doc.defaultView ?? window).requestAnimationFrame(scan);
 };
 
-const restoreAll = () => {
-  if (!doc) return;
-  for (const img of doc.querySelectorAll<HTMLImageElement>(`img[${MARK}]`)) {
-    const original = img.getAttribute(ORIGINAL);
-    img.removeAttribute(MARK);
-    img.removeAttribute(ORIGINAL);
-    if (original) img.src = original;
-  }
+const removeCovers = () => {
+  doc?.querySelectorAll(`img.${COVER}`).forEach((el) => el.remove());
 };
 
 /** Show square capsules where a game has one (square capsules on). */
@@ -97,7 +111,14 @@ export const startSquareCapsuleSwap = async () => {
   }
   doc = findSP()?.document ?? null;
   if (!doc?.body) return;
-  observer = new MutationObserver(queueScan);
+  ensureStyle();
+  // Our own covers are added under the boxes; changes to them alone don't start another pass.
+  observer = new MutationObserver((records) => {
+    if (records.some((r) => !(r.target instanceof HTMLElement && r.target.classList.contains(COVER))
+      && !(r.type === 'childList' && [...r.addedNodes, ...r.removedNodes].every((n) => n instanceof HTMLElement && n.classList.contains(COVER))))) {
+      queueScan();
+    }
+  });
   observer.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
   queueScan();
 };
@@ -106,8 +127,9 @@ export const startSquareCapsuleSwap = async () => {
 export const stopSquareCapsuleSwap = () => {
   observer?.disconnect();
   observer = null;
-  restoreAll();
-  for (const url of urls.values()) void url.then((u) => u && URL.revokeObjectURL(u));
+  removeCovers();
+  for (const u of ready.values()) URL.revokeObjectURL(u);
+  ready.clear();
   urls.clear();
   doc = null;
 };
@@ -116,17 +138,10 @@ export const stopSquareCapsuleSwap = () => {
 export const squareCapsuleChanged = (appid: number) => {
   void call<[owner_id: string], number[]>('list_square_capsules', getCurrentSteamUserId()).then((list) => {
     squares = new Set((list ?? []).map(Number));
-    const old = urls.get(appid);
+    const old = ready.get(appid);
+    ready.delete(appid);
     urls.delete(appid);
-    void old?.then((u) => u && URL.revokeObjectURL(u));
-    if (doc) {
-      for (const img of doc.querySelectorAll<HTMLImageElement>(`img[${MARK}="${appid}"]`)) {
-        const original = img.getAttribute(ORIGINAL);
-        img.removeAttribute(MARK);
-        img.removeAttribute(ORIGINAL);
-        if (original) img.src = original;
-      }
-      queueScan();
-    }
+    if (old) URL.revokeObjectURL(old);
+    queueScan();
   }).catch(() => undefined);
 };
