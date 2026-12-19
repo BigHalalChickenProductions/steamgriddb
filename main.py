@@ -141,6 +141,42 @@ class Plugin:
         temp_path.replace(output_file)
         return str(output_file)
 
+    # Fork: a square capsule per game beside Steam's own (vertical) one, in Steam's grid folder.
+    def _square_path(self, appid, owner_id):
+        return get_userdata_config(str(owner_id)) / 'grid' / ("%s_square.png" % int(appid))
+
+    async def set_square_capsule(self, appid, owner_id, data):
+        from base64 import b64decode
+        path = self._square_path(appid, owner_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_name(path.name + ".tmp")
+        with open(temp, "wb") as f:
+            f.write(b64decode(data))
+        temp.replace(path)
+        return str(path)
+
+    async def clear_square_capsule(self, appid, owner_id):
+        self._square_path(appid, owner_id).unlink(missing_ok=True)
+        return True
+
+    async def read_square_capsule(self, appid, owner_id):
+        path = self._square_path(appid, owner_id)
+        if not path.exists():
+            return None
+        with open(path, "rb") as f:
+            return b64encode(f.read()).decode("utf-8")
+
+    async def list_square_capsules(self, owner_id):
+        grid = get_userdata_config(str(owner_id)) / 'grid'
+        if not grid.exists():
+            return []
+        out = []
+        for f in grid.glob("*_square.png"):
+            stem = f.name[: -len("_square.png")]
+            if stem.isdigit():
+                out.append(int(stem))
+        return out
+
     async def set_setting(self, key, value):
         self.settings.setSetting(key, value)
 

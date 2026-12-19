@@ -25,9 +25,10 @@ declare module '*.webm' {
   export default content;
 }
 
-type eAssetType = 0 | 1 | 2 | 3 | 4;
+// 100: the fork's square capsule, kept by the plugin beside Steam's own (vertical) capsule.
+type eAssetType = 0 | 1 | 2 | 3 | 4 | 100;
 
-type SGDBAssetType = 'grid_p' | 'grid_l' | 'hero' | 'logo' | 'icon';
+type SGDBAssetType = 'grid_p' | 'grid_s' | 'grid_l' | 'hero' | 'logo' | 'icon';
 
 type LogoPinPositions = 'BottomLeft' | 'UpperLeft' | 'CenterCenter' | 'UpperCenter' | 'BottomCenter';
 

@@ -14,6 +14,7 @@ import { IAppOverview } from '@decky/ui';
 import MenuIcon from '../components/Icons/MenuIcon';
 import getAppOverview from '../utils/getAppOverview';
 import log from '../utils/log';
+import { squareCapsuleChanged } from '../patches/squareCapsuleSwap';
 import { ASSET_TYPE, MIMES, STYLES, DIMENSIONS } from '../constants';
 import getAppDetails from '../utils/getAppDetails';
 import showRestartConfirm from '../utils/showRestartConfirm';
@@ -132,6 +133,10 @@ export const SGDBProvider: FC<{ children: ReactNode }> = ({ children }) => {
           );
         }
       }
+    } else if (assetType === ASSET_TYPE.grid_s) {
+      // Fork: the square capsule is the plugin's own file; Steam's capsule is left alone.
+      await call('clear_square_capsule', appId, getCurrentSteamUserId());
+      squareCapsuleChanged(appId);
     } else {
       await SteamClient.Apps.ClearCustomArtworkForApp(appId, assetType);
       // ClearCustomArtworkForApp() resolves instantly instead of after clearing, so we need to wait a bit.
@@ -142,6 +147,12 @@ export const SGDBProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const changeAsset: SGDBContextType['changeAsset'] = useCallback(async (data, assetType) => {
     assetType = getAmbiguousAssetType(assetType);
     try {
+      if (assetType === ASSET_TYPE.grid_s) {
+        // Fork: saved beside Steam's capsule (which stays the vertical one), shown when square capsules are on.
+        await call('set_square_capsule', appId, getCurrentSteamUserId(), data);
+        squareCapsuleChanged(appId);
+        return;
+      }
       await clearAsset(assetType);
       await SteamClient.Apps.SetCustomArtworkForApp(appId, data, 'png', assetType);
 
@@ -275,6 +286,7 @@ export const SGDBProvider: FC<{ children: ReactNode }> = ({ children }) => {
     let type = '';
     switch (assetType) {
     case 'grid_p':
+    case 'grid_s':
     case 'grid_l':
       type = 'grids';
       break;

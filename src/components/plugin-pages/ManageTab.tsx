@@ -129,7 +129,7 @@ const AssetBlock: FC<{
 };
 
 const LocalTab: FC = () => {
-  const { appId, appOverview } = useSGDB();
+  const { appId, appOverview, clearAsset } = useSGDB();
   const [startPath, setStartPath] = useState('/');
   const [overview, setOverview] = useState<IAppOverview>();
 
@@ -184,6 +184,14 @@ const LocalTab: FC = () => {
         />
       </div>
       <Focusable flow-children="right" style={{ gridColumn: 'span 2', display: 'flex', gap: '.5em' }}>
+        <DialogButton
+          onClick={async () => {
+            // Fork: removes only the plugin's square capsule; Steam's vertical capsule stays.
+            await clearAsset('grid_s');
+          }}
+        >
+          Remove Square Capsule
+        </DialogButton>
         <DialogButton
           onClick={() => {
             showModal(<LogoPositionerModal appId={appId} />, window);

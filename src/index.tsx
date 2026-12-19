@@ -11,6 +11,7 @@ import { removeSquareLibraryPatch, addSquareLibraryPatch } from './patches/squar
 import { removeHomePatch, addHomePatch } from './patches/homePatch';
 import { addCapsuleGlowPatch } from './patches/capsuleGlowPatch';
 import { removeStyles } from './utils/styleInjector';
+import { startSquareCapsuleSwap, stopSquareCapsuleSwap } from './patches/squareCapsuleSwap';
 
 export default definePlugin(() => {
   const getSetting = async (key: string, fallback: any): Promise<any> => {
@@ -47,6 +48,7 @@ export default definePlugin(() => {
         } catch (error) {
           console.error('[SteamGridDB] square library patch failed', error);
         }
+        void startSquareCapsuleSwap().catch((error) => console.error('[SteamGridDB] square capsules failed', error));
       }
       try {
         addHomePatch(true, squares, uniformFeatured);
@@ -73,6 +75,7 @@ export default definePlugin(() => {
       menuPatches?.unpatch();
 
       removeSquareLibraryPatch(true);
+      stopSquareCapsuleSwap();
       removeHomePatch(true);
 
       removeStyles(

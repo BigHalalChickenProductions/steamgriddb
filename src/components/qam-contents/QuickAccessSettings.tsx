@@ -32,6 +32,7 @@ import TabSorter from '../TabSorter';
 import useSettings, { SettingsProvider } from '../../hooks/useSettings';
 import { addHomePatch, removeHomePatch } from '../../patches/homePatch';
 import { addSquareLibraryPatch, removeSquareLibraryPatch } from '../../patches/squareLibraryPatch';
+import { startSquareCapsuleSwap, stopSquareCapsuleSwap } from '../../patches/squareCapsuleSwap';
 import { addCapsuleGlowPatch } from '../../patches/capsuleGlowPatch';
 import { DIMENSIONS } from '../../constants';
 
@@ -54,10 +55,12 @@ const setPatches = (squares: boolean, uniformFeatured: boolean): void => {
     addHomePatch(false, squares, uniformFeatured);
     if (squares) {
       addSquareLibraryPatch();
+      void startSquareCapsuleSwap();
     }
   }
   if (!squares) {
     removeSquareLibraryPatch();
+    stopSquareCapsuleSwap();
   }
 };
 

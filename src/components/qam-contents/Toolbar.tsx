@@ -19,6 +19,11 @@ const sliderProps = {
     max: 200,
     step: 5,
   },
+  grid_s: {
+    min: 100,
+    max: 200,
+    step: 5,
+  },
   grid_l: {
     min: 160,
     max: 280,
@@ -47,6 +52,7 @@ const sliderProps = {
 
 const defaultSliderSizes = {
   grid_p: 150,
+  grid_s: 150,
   grid_l: 200,
   hero: 3,
   logo: 4,
@@ -72,6 +78,7 @@ export type ToolbarRefType = {
 // map SGDBAssetType to steam response
 const defaultAssetMap = {
   grid_p: 'library_capsule',
+  grid_s: 'library_capsule',
   grid_l: 'header_image',
   hero: 'library_hero',
   logo: 'library_logo',

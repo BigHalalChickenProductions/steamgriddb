@@ -2,6 +2,7 @@ import t from './utils/i18n';
 
 export const ASSET_TYPE: Record<SGDBAssetType, eAssetType> = {
   grid_p: 0,
+  grid_s: 100,
   grid_l: 3,
   hero: 1,
   logo: 2,
@@ -10,6 +11,7 @@ export const ASSET_TYPE: Record<SGDBAssetType, eAssetType> = {
 
 export const SGDB_ASSET_TYPE_READABLE: Record<SGDBAssetType, string> = {
   grid_p: t('ASSET_TYPE_CAPSULE', 'Capsule'),
+  grid_s: 'Square Capsule',
   grid_l: t('ASSET_TYPE_WIDECAPSULE', 'Wide Capsule'),
   hero: t('ASSET_TYPE_HERO', 'Hero'),
   logo: t('ASSET_TYPE_LOGO', 'Logo'),
@@ -29,6 +31,7 @@ const gridStyles = {
 
 export const STYLES = {
   grid_p: gridStyles,
+  grid_s: gridStyles,
   grid_l: gridStyles,
   hero: {
     options: [
@@ -74,6 +77,7 @@ const allMimes = {
 
 export const MIMES = {
   grid_p: allMimes,
+  grid_s: allMimes,
   grid_l: allMimes,
   hero: allMimes,
   logo: {
@@ -99,6 +103,10 @@ export const DIMENSIONS = {
     options: ['600x900', '342x482', '660x930', '512x512', '1024x1024'].map((x) => ({ label: x.replace('x', '×'), value: x })),
     default: ['600x900', '342x482', '660x930'],
   },
+  grid_s: {
+    options: ['512x512', '1024x1024'].map((x) => ({ label: x.replace('x', '×'), value: x })),
+    default: ['512x512', '1024x1024'],
+  },
   grid_l: {
     options: ['460x215', '920x430', '512x512', '1024x1024'].map((x) => ({ label: x.replace('x', '×'), value: x })),
     default: ['460x215', '920x430'],
@@ -120,6 +128,7 @@ export const DIMENSIONS = {
 // Sometimes tabs needs different translation strings
 export const tabStrs: Record<SGDBAssetType | 'manage', string> = {
   grid_p: t('LABEL_TAB_CAPSULE', 'Capsule'),
+  grid_s: 'Square',
   grid_l: t('LABEL_TAB_WIDECAPSULE', 'Wide Capsule'),
   hero: t('LABEL_TAB_HERO', 'Hero'),
   logo: t('LABEL_TAB_LOGO', 'Logo'),
@@ -131,3 +140,15 @@ export const tabStrs: Record<SGDBAssetType | 'manage', string> = {
 export const DEFAULT_TABS: SGDBAssetType[] | string[] = [
   ...Object.keys(tabStrs),
 ];
+
+/** Fork: a saved tab order from before a tab existed gains it, next to the tab it follows by default. */
+export const withNewTabs = (positions: string[]): string[] => {
+  const out = [...positions];
+  (DEFAULT_TABS as string[]).forEach((tab, i) => {
+    if (out.includes(tab)) return;
+    const before = (DEFAULT_TABS as string[])[i - 1];
+    const at = before ? out.indexOf(before) : -1;
+    out.splice(at >= 0 ? at + 1 : out.length, 0, tab);
+  });
+  return out;
+};

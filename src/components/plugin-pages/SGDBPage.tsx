@@ -4,7 +4,7 @@ import { useEffect, useState, FC, useCallback } from 'react';
 import { AssetSearchContext } from '../../hooks/useAssetSearch';
 import { useSGDB } from '../../hooks/useSGDB';
 import useSettings from '../../hooks/useSettings';
-import { DEFAULT_TABS } from '../../constants';
+import { DEFAULT_TABS, withNewTabs } from '../../constants';
 import style from '../../styles/style.scss';
 
 import AssetTabs from './AssetTabs';
@@ -25,7 +25,7 @@ const SGDBPage: FC = () => {
 
   useEffect(() => {
     (async () => {
-      const positions: SGDBAssetType[] = await get('tabs_order', DEFAULT_TABS);
+      const positions = withNewTabs(await get('tabs_order', DEFAULT_TABS)) as SGDBAssetType[];
       const hidden: SGDBAssetType[] = await get('tabs_hidden', []);
       let tabDefault = await get('tab_default', assetType);
       const filtered = positions.filter((x) => !hidden.includes(x));

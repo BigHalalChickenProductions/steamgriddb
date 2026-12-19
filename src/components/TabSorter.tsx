@@ -16,7 +16,7 @@ import {
 import { HiEyeSlash, HiEye, HiHome } from 'react-icons/hi2';
 
 import log from '../utils/log';
-import { tabStrs, DEFAULT_TABS } from '../constants';
+import { tabStrs, DEFAULT_TABS, withNewTabs } from '../constants';
 import useSettings from '../hooks/useSettings';
 import t from '../utils/i18n';
 
@@ -153,7 +153,7 @@ const TabSorter = () => {
 
   useEffect(() => {
     (async () => {
-      const positions: SGDBAssetType[] = await get('tabs_order', DEFAULT_TABS);
+      const positions = withNewTabs(await get('tabs_order', DEFAULT_TABS)) as SGDBAssetType[];
       const hidden: SGDBAssetType[] = await get('tabs_hidden', []);
       let tabDefault = await get('tab_default', 'grid_p');
       const filtered = positions.filter((x) => !hidden.includes(x));

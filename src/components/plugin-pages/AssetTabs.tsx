@@ -5,7 +5,7 @@ import { Tabs, TabsProps, showModal } from '@decky/ui';
 import t from '../../utils/i18n';
 import useAssetSearch from '../../hooks/useAssetSearch';
 import useSGDB from '../../hooks/useSGDB';
-import { tabStrs, DEFAULT_TABS } from '../../constants';
+import { tabStrs, DEFAULT_TABS, withNewTabs } from '../../constants';
 import useSettings from '../../hooks/useSettings';
 import BeggingModal from '../../modals/BeggingModal';
 
@@ -24,7 +24,7 @@ const AssetTabs: FC<{
 
   useEffect(() => {
     (async () => {
-      setTabPositions(await get('tabs_order', DEFAULT_TABS));
+      setTabPositions(withNewTabs(await get('tabs_order', DEFAULT_TABS)));
       setHiddenTabs(await get('tabs_hidden', []));
 
       // Amount of times tabs page opened, used to hide tutorial after a while
