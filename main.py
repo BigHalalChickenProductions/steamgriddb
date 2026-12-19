@@ -180,6 +180,19 @@ class Plugin:
         with open(path, "rb") as f:
             return b64encode(f.read()).decode("utf-8")
 
+    async def list_custom_capsules(self, owner_id):
+        # Games with a custom vertical capsule: Steam keeps it in the grid folder as <appid>p.<ext>.
+        grid = get_userdata_config(str(owner_id)) / 'grid'
+        if not grid.exists():
+            return []
+        out = set()
+        for f in grid.iterdir():
+            name = f.name.lower()
+            stem, _, ext = name.rpartition('.')
+            if ext in ('png', 'jpg', 'jpeg', 'webp', 'gif') and stem.endswith('p') and stem[:-1].isdigit():
+                out.add(int(stem[:-1]))
+        return sorted(out)
+
     async def list_square_capsules(self, owner_id):
         grid = get_userdata_config(str(owner_id)) / 'grid'
         if not grid.exists():

@@ -38,6 +38,7 @@ import { DIMENSIONS } from '../../constants';
 
 import GuideVideoField from './GuideVideoField';
 import UpdatesSection from './UpdatesSection';
+import ResetCapsulesSection from './ResetCapsulesSection';
 import PanelSocialButton from './PanelSocialButton';
 
 const tabSettingsDesc = t('MSG_ASSET_TAB_SETTINGS_DESC', 'Reorder or hide unused tabs, and set the default tab that opens when using "{ACTION_CHANGE_ARTWORK}"').replace('{ACTION_CHANGE_ARTWORK}', t('ACTION_CHANGE_ARTWORK', 'Change Artwork...'));
@@ -280,6 +281,7 @@ const QuickAccessSettings: FC = () => {
           />
         </PanelSectionRow>
       </PanelSection>
+      <ResetCapsulesSection />
       {/* Uncomment this out should there be a need for experiments again. */}
       {/* <PanelSection title="Experiments">
         <div style={{ fontSize: '12px', padding: '12px 0px' }}>Features with little testing that may be too unstable for regular usage and might be removed later. (Requires restart)</div>
