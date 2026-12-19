@@ -138,7 +138,7 @@ export const SGDBProvider: FC<{ children: ReactNode }> = ({ children }) => {
       await call('clear_square_capsule', appId, getCurrentSteamUserId());
       squareCapsuleChanged(appId);
     } else {
-      await SteamClient.Apps.ClearCustomArtworkForApp(appId, assetType);
+      await SteamClient.Apps.ClearCustomArtworkForApp(appId, assetType as any);
       // ClearCustomArtworkForApp() resolves instantly instead of after clearing, so we need to wait a bit.
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
@@ -154,7 +154,7 @@ export const SGDBProvider: FC<{ children: ReactNode }> = ({ children }) => {
         return;
       }
       await clearAsset(assetType);
-      await SteamClient.Apps.SetCustomArtworkForApp(appId, data, 'png', assetType);
+      await SteamClient.Apps.SetCustomArtworkForApp(appId, data, 'png', assetType as any);
 
       // force create a position json if no custom position is set yet
       // fixes blank logos on shortcuts
