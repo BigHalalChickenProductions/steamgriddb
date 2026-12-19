@@ -76,10 +76,15 @@ const contextMenuPatch = (LibraryContextMenu: any) => {
     inner?: Patch,
     unpatch: () => void;
   } = { unpatch: () => {return null;} };
+  // Fork: without the menu class (a Steam client this version doesn't know), the rest of the plugin still loads.
+  if (!LibraryContextMenu?.prototype?.render) {
+    log('Game context menu not found; "Change Artwork..." will be missing from the menu');
+    return patches;
+  }
   patches.outer = afterPatch(LibraryContextMenu.prototype, 'render', (_: Record<string, unknown>[], component: any) => {
     log(component);
     let appid: number = 1018880;
-    if (component._owner) {
+    if (component?._owner?.pendingProps?.overview?.appid) {
       appid = component._owner.pendingProps.overview.appid;
     } else {
       // Oct 2025 client
@@ -136,6 +141,17 @@ const contextMenuPatch = (LibraryContextMenu: any) => {
 /**
  * Game context menu component.
  */
-export const LibraryContextMenu = findVar((variable) => variable?.prototype?.AddToNewCollection && variable?.prototype?.AddToFavorites && variable?.prototype?.BuildManageSubmenu);
+export const findLibraryContextMenu = (): any => {
+  try {
+    return findVar((variable) => variable?.prototype?.AddToNewCollection && variable?.prototype?.AddToFavorites && variable?.prototype?.BuildManageSubmenu)
+      // Fork: same class, matched more loosely in case one of those methods is renamed in a later client.
+      ?? findVar((variable) => variable?.prototype?.GetTargetApps && variable?.prototype?.BuildManageSubmenu)
+      ?? findVar((variable) => variable?.prototype?.GetTargetApps && variable?.prototype?.AddToFavorites);
+  } catch (error) {
+    log('Could not search for the game context menu', error);
+    return undefined;
+  }
+};
+export const LibraryContextMenu = findLibraryContextMenu();
 
 export default contextMenuPatch;

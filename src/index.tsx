@@ -27,22 +27,41 @@ export default definePlugin(() => {
     exact: true,
   });
 
-  const menuPatches = contextMenuPatch(LibraryContextMenu);
+  let menuPatches: ReturnType<typeof contextMenuPatch> | undefined;
+  try {
+    menuPatches = contextMenuPatch(LibraryContextMenu);
+  } catch (error) {
+    // Fork: a menu patch that fails must not take the whole plugin down.
+    console.error('[SteamGridDB] context menu patch failed', error);
+  }
 
   Promise.all([
     getSetting('squares', false),
     getSetting('uniform_featured', false),
   ]).then(([squares, uniformFeatured]: [boolean, boolean]) => {
     if (squares || uniformFeatured) {
+      // Fork: each style patch on its own, so one that no longer fits Steam can't stop the others.
       if (squares) {
-        addSquareLibraryPatch(true);
+        try {
+          addSquareLibraryPatch(true);
+        } catch (error) {
+          console.error('[SteamGridDB] square library patch failed', error);
+        }
       }
-      addHomePatch(true, squares, uniformFeatured);
+      try {
+        addHomePatch(true, squares, uniformFeatured);
+      } catch (error) {
+        console.error('[SteamGridDB] home patch failed', error);
+      }
     }
   });
 
   getSetting('capsule_glow_amount', 100).then((amount) => {
-    addCapsuleGlowPatch(parseInt(amount, 10));
+    try {
+      addCapsuleGlowPatch(parseInt(amount, 10));
+    } catch (error) {
+      console.error('[SteamGridDB] capsule glow patch failed', error);
+    }
   });
 
   return {

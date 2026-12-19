@@ -1,0 +1,55 @@
+name: Fork release
+
+# Builds the plugin on every push to main and publishes it as release v<package.json version>, with
+# decky-steamgriddb.zip ready for Decky's "Install plugin from ZIP/URL".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Build
+        run: pnpm build
+
+      - name: Package
+        run: |
+          set -e
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p bundle/decky-steamgriddb
+          cp -r dist plugin.json package.json main.py README.md LICENSE bundle/decky-steamgriddb/
+          [ -d assets ] && cp -r assets bundle/decky-steamgriddb/ || true
+          [ -d defaults ] && cp -r defaults/. bundle/decky-steamgriddb/ || true
+          (cd bundle && zip -qr ../decky-steamgriddb.zip decky-steamgriddb)
+          unzip -l decky-steamgriddb.zip | tail -5
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" decky-steamgriddb.zip --clobber
+          else
+            gh release create "$TAG" decky-steamgriddb.zip --title "SteamGridDB (fork) $TAG" --notes "Built from ${GITHUB_SHA::7}. Install in Decky: Settings > Developer > Install Plugin from URL, with this release's decky-steamgriddb.zip link."
+          fi
