@@ -16,6 +16,7 @@ import getAppOverview from '../../utils/getAppOverview';
 import bumpSteamIconCacheVersion from '../../utils/bumpSteamIconCacheVersion';
 import { ASSET_TYPE, SGDB_ASSET_TYPE_READABLE } from '../../constants';
 import openFilePicker from '../../utils/openFilePicker';
+import getCurrentSteamUserId from '../../utils/getCurrentSteamUserId';
 import LogoPositionerModal from '../../modals/LogoPositionerModal';
 
 const AssetBlock: FC<{
@@ -28,6 +29,22 @@ const AssetBlock: FC<{
   const [overview, setOverview] = useState<IAppOverview | null>(app);
   const innerFocusRef = useRef<HTMLDivElement>(null);
   const refreshingRef = useRef(false);
+  // Fork: the square capsule is the plugin's own file, not Steam's, so it is read from the backend.
+  const [squareUrl, setSquareUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (assetType !== 'grid_s' || !overview) return;
+    let live = true;
+    call<[appid: number, owner_id: string], string | null>('read_square_capsule', app.appid, getCurrentSteamUserId())
+      .then((b64) => {
+        if (live) setSquareUrl(b64 ? `data:image/png;base64,${b64}` : null);
+      })
+      .catch(() => {
+        if (live) setSquareUrl(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [assetType, overview, app.appid]);
 
   const refreshOverview = async () => {
     if (refreshingRef.current) return;
@@ -112,7 +129,15 @@ const AssetBlock: FC<{
             )}
           </Focusable>
         )}
-        {overview ? (
+        {assetType === 'grid_s' ? (
+          <div className="asset">
+            {squareUrl ? (
+              <img className="asset-img" src={squareUrl} alt="" />
+            ) : (
+              <div className="asset-empty">{overview ? 'No square capsule' : ''}</div>
+            )}
+          </div>
+        ) : overview ? (
           <LibraryImage
             app={overview}
             eAssetType={ASSET_TYPE[assetType]}
@@ -129,7 +154,7 @@ const AssetBlock: FC<{
 };
 
 const LocalTab: FC = () => {
-  const { appId, appOverview, clearAsset } = useSGDB();
+  const { appId, appOverview } = useSGDB();
   const [startPath, setStartPath] = useState('/');
   const [overview, setOverview] = useState<IAppOverview>();
 
@@ -159,6 +184,11 @@ const LocalTab: FC = () => {
         />
         <AssetBlock
           app={overview}
+          assetType="grid_s"
+          browseStartPath={startPath}
+        />
+        <AssetBlock
+          app={overview}
           assetType="icon"
           browseStartPath={startPath}
           editable={!(overview.third_party_mod || (overview.BIsShortcut() && overview.selected_clientid != '0'))}
@@ -184,14 +214,6 @@ const LocalTab: FC = () => {
         />
       </div>
       <Focusable flow-children="right" style={{ gridColumn: 'span 2', display: 'flex', gap: '.5em' }}>
-        <DialogButton
-          onClick={async () => {
-            // Fork: removes only the plugin's square capsule; Steam's vertical capsule stays.
-            await clearAsset('grid_s');
-          }}
-        >
-          Remove Square Capsule
-        </DialogButton>
         <DialogButton
           onClick={() => {
             showModal(<LogoPositionerModal appId={appId} />, window);

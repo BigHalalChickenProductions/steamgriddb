@@ -166,6 +166,28 @@
       line-height: 20px;
       margin-bottom: .5em;
     }
+    .asset-wrap-grid_s .asset {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: rgba(#0e141b, .5);
+      .asset-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .asset-empty {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: .8em;
+        color: rgba(#fff, .5);
+      }
+    }
     .asset-wrap {
       > .Panel {
         position: relative;
